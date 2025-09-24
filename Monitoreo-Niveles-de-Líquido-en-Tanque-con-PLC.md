@@ -213,7 +213,7 @@ Dado que no se conectó un PLC físico, se utilizó el **modo simulación de COD
 
 ### OpenPLC
 
-#### 1. Definición de variables  
+#### Definición de variables  
 Se declararon las variables de entrada (sensores) y salida (indicadores), asignando su dirección de memoria según la configuración de OpenPLC:  
 
 | Nombre | Tipo | Dirección | Descripción        |
@@ -230,14 +230,14 @@ Se declararon las variables de entrada (sensores) y salida (indicadores), asigna
 Esta asignación permitió mapear los sensores a **entradas digitales** y los indicadores a **salidas digitales**, tal como se observa en la configuración del ESP32 dentro de OpenPLC.  
 
 
-### 2. Configuración de pines en el hardware (ESP32)  
+#### Configuración de pines en el hardware (ESP32)  
 En el apartado *I/O Config* se ajustaron los **Digital Inputs** y **Digital Outputs** para que correspondieran con las direcciones definidas en la tabla de variables:  
 
 - **Entradas digitales:** GPIO 17, 18, 19, 21, 22, 23, 27, 32, 33  
 - **Salidas digitales:** GPIO 01, 02, 03, 04, 05, 12, 13, 14, 15, 16  
 
 
-### 3. Programación en Ladder  
+#### Programación en Ladder  
 Se implementó la lógica de control mediante un diagrama **Ladder**, que evalúa las condiciones de los sensores (S1, S2, S3) y activa los indicadores correspondientes (H1–H5):  
 
 <img width="700" height="552" alt="image" src="https://github.com/user-attachments/assets/73541b46-68c1-4eaf-abac-135446c30dfb" />
