@@ -1,4 +1,7 @@
-# Nombre proyecto (?)
+# Sistema de Monitoreo de Niveles de Tanque con PLC utilizando lenguaje Ladder
+
+Rafael Andrés Salcedo Valdivieso
+
 ## 1. Resumen 
 
 
@@ -147,7 +150,7 @@ La interfaz está compuesta por los siguientes elementos:
 
 Este HMI facilita la **verificación visual y en tiempo real** del correcto funcionamiento del sistema, ya que el operario puede probar distintas combinaciones de sensores y observar de inmediato la respuesta en las salidas y en la representación gráfica del tanque.
 
-## 7. Arquitectura General del sistema
+### 7. Arquitectura General del sistema
 
 
 La arquitectura del sistema se compone de tres bloques principales:
@@ -251,7 +254,104 @@ Se implementó la lógica de control mediante un diagrama **Ladder**, que evalú
 
 El diagrama Ladder en OpenPLC mantiene la misma lógica diseñada en Codesys, pero optimizado y simplificado para la plataforma. Una vez finalizado el programa en OpenPLC Editor, se compiló y cargó directamente en el dispositivo ESP32 mediante el puerto serie.  
 
-Posteriormente, se realizaron pruebas funcionales conectando los sensores físicos y las salidas (luces piloto/indicadores).  
+Posteriormente, se realizó el esquemático del circuito utilizando la herramienta WokWi. Siguiendo las direcciones puestas anteriormente en el OpenPLC.
 
+<img width="708" height="551" alt="image" src="https://github.com/user-attachments/assets/56368450-3180-4041-882a-0bccb7130b19" />
+
+Finalmente, se implementó el circuito real, por falta de materiales no se utilizó DIP SWITCH, en este caso se hacen cambios manuales entre 3.3V y GND.
+
+<img width="708" height="551" alt="image" src="https://github.com/user-attachments/assets/108ab09e-7c67-44fe-9b8b-8fc2fabc7543" />
+
+
+## Pruebas y Validación  
+
+La fase de pruebas tuvo como objetivo comprobar el correcto funcionamiento de la lógica implementada, tanto en el entorno de simulación (CODESYS) como en la ejecución con hardware real (OpenPLC + ESP32).  
+
+### 1. Pruebas en Simulación (CODESYS)  
+- Se activaron los interruptores asociados a cada sensor (`Sensor_Bajo`, `Sensor_Medio`, `Sensor_Alto`) en la HMI.  
+- Se observó que las lámparas y etiquetas cambiaban de estado conforme a la lógica esperada.  
+- Se verificó la representación gráfica del nivel de agua (color azul) y la activación de alertas (color rojo).  
+
+<img width="700" height="473" alt="image" src="https://github.com/user-attachments/assets/f3f54a1d-2a1d-4cfd-a0cf-c42f5b623dcd" />
+
+Prueba Nivel Vacío.
+
+<img width="700" height="400" alt="image" src="https://github.com/user-attachments/assets/a40db583-9b3b-4e87-baef-4b087c12fd10" />
+
+Prueba Nivel Bajo.
+
+
+<img width="700" height="446" alt="image" src="https://github.com/user-attachments/assets/243a8455-322c-4673-8fa8-387487d31890" />
+
+Prueba Nivel Medio.
+
+<img width="700" height="442" alt="image" src="https://github.com/user-attachments/assets/f751c9d7-f72b-4910-98a0-1bfdf3c9401c" />
+
+Prueba Nivel Alto.
+
+<img width="700" height="464" alt="image" src="https://github.com/user-attachments/assets/d01f7bf1-43a4-4219-8c46-50b54bc43a91" />
+
+Prueba Nivel Error, para resumir se muestra una sola combinación.
+
+**Resultado:** La lógica Ladder respondió correctamente en todos los escenarios definidos (vacío, bajo, medio, alto y error).  
+
+
+
+### 2. Pruebas en Hardware (OpenPLC + ESP32)  
+- Se cargó el programa en el ESP32 y se conectaron sensores simulados (entradas digitales) y luces piloto (salidas digitales).  
+- Se evaluaron los siguientes casos:  
+
+| Escenario | Estado Sensores (S1, S2, S3) | Salida Esperada |
+|-----------|-------------------------------|-----------------|
+| Vacío     | 0,0,0                         | `H4` activo |
+| Bajo      | 1,0,0                         | `H2` activo |
+| Medio     | 1,1,0                         | `H1` activo |
+| Alto      | 1,1,1                         | `H3` activo |
+| Error     | Combinaciones inconsistentes  | `H5` activo |
+
+- Se comprobó la respuesta inmediata del sistema frente a cambios en las entradas.  
+- Se validó la robustez del indicador **Error**, confirmando que detecta estados no válidos.  
+
+**Resultado:** El sistema respondió de manera estable y confiable en todas las condiciones de prueba.  
+
+<img width="700" height="408" alt="image" src="https://github.com/user-attachments/assets/52a74cc4-0c63-4e81-9599-95f8430ca187" />
+
+Prueba Nivel Vacío
+
+<img width="700" height="404" alt="image" src="https://github.com/user-attachments/assets/528356a8-3b3f-4143-adff-bd7f790b425f" />
+
+Prueba Nivel Bajo
+
+<img width="700" height="411" alt="image" src="https://github.com/user-attachments/assets/ad42cc77-42da-439f-a090-0fd4692a02ce" />
+
+Prueba Nivel Medio
+
+<img width="700" height="422" alt="image" src="https://github.com/user-attachments/assets/464b4e77-0086-474c-ba0d-5b3cf1623b9c" />
+
+Prueba Nivel Alto
+
+<img width="700" height="419" alt="image" src="https://github.com/user-attachments/assets/2df37129-da42-49ab-8353-8c9e73efbc37" />
+
+
+Prueba Nivel Error, para resumir se muestra una sola combinación.
+
+
+### 3. Conclusión de Validación  
+El sistema de monitoreo de niveles de tanque cumple con los requisitos establecidos:  
+- Detecta de manera confiable los niveles **vacío, bajo, medio y alto**.  
+- Emite una alerta en condiciones anómalas (LED rojo de Error).  
+- Funciona tanto en simulación como en ejecución real con hardware.  
+
+
+
+## Conclusión  
+
+La implementación del sistema de monitoreo de niveles de un tanque permitió integrar de manera exitosa el diseño lógico, la simulación en CODESYS y la validación en OpenPLC con hardware real.  
+
+Se comprobó que el sistema es capaz de identificar con precisión los diferentes estados del tanque (**vacío, bajo, medio, alto**) y detectar condiciones anómalas mediante la señal de **error**.  
+
+El uso de CODESYS facilitó la construcción y prueba inicial de la lógica con un HMI intuitivo, mientras que OpenPLC demostró la viabilidad del proyecto en un entorno físico utilizando el **ESP32**.  
+
+En conjunto, el proyecto valida la importancia de los sistemas de automatización industrial para el control y supervisión de procesos, garantizando confiabilidad y escalabilidad para aplicaciones reales.  
 
 
